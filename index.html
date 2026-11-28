@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>HaM-World 海报讲解</title>
+<title>HaM-World 自我介绍 · 海报讲解 · 问答</title>
 <style>
   @page { size: A4; margin: 15mm 15mm 15mm 15mm; }
   body { font-family: "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1d1d1f; }
@@ -87,7 +87,27 @@
 每段中文下方为对应英文（蓝底）。【】为讲到此处时手指海报的位置。依据终版海报、camera-ready 摘要与论文附录整理。<br>
 Each Chinese paragraph is followed by its English version (blue). Cues in 【】 show where to point on the poster.</div>
 
-<h2>一、30 秒版 · 30-second pitch</h2>
+<h2>一、自我介绍 · Introduce yourself</h2>
+
+<h3>1. 30 秒版（见面先说这个）· Quick intro</h3>
+<div class="pair">
+<p class="zh">我是西安交大应用数学硕士唐浩云，做世界模型和具身智能。这次来展示我们的 NeurIPS 论文 HaM-World。你在做什么方向？</p>
+<p class="en">Hi, I'm Haoyun Tang, a master's student in Applied Mathematics at Xi'an Jiaotong University. I work on world models and embodied AI. I'm here presenting our NeurIPS paper, HaM-World. What are you working on?</p>
+</div>
+
+<h3>2. 被问"你具体做什么"时 · If asked what you work on</h3>
+<div class="pair">
+<p class="zh">大方向是让具身智能体理解世界、在世界里做好决策。做过世界模型、机器人操作和自动驾驶相关的工作。</p>
+<p class="en">Broadly, I'm interested in how embodied agents can understand the world and act well in it. I've worked on world models, robot manipulation, and autonomous driving.</p>
+</div>
+
+<h3>3. 留联系方式 · Keep in touch</h3>
+<div class="pair">
+<p class="zh">很高兴和你聊。我的主页是 haoyunt.github.io。你用 X 或 LinkedIn 吗？保持联系。</p>
+<p class="en">It was great talking with you. Here's my homepage — haoyunt.github.io. Are you on X or LinkedIn? Let's keep in touch.</p>
+</div>
+
+<h2>二、海报讲解 · 30 秒版 · 30-second pitch</h2>
 
 <div class="pair">
 <p class="zh">我们做的是给规划用的世界模型。现在的问题是：模型在"脑子里"往前推演得越久，或者环境动力学一变，推演就会漂；而且预测结果会被一遍遍喂回去当输入，隐状态会越推越"收缩"，不同的状态最后挤到一起，规划器就分不清哪个动作好。</p>
@@ -104,7 +124,7 @@ Each Chinese paragraph is followed by its English version (blue). Cues in 【】
 <p class="en">On six DeepMind Control tasks, we get the best average score — <b>10.3% better than TD-MPC2</b>. Our prediction error is <b>less than half of TD-MPC2's</b>, and we get the <b>highest return in all 12 new test conditions</b> that the model never saw in training.</p>
 </div>
 
-<h2>二、3 分钟完整版 · Full walkthrough (~3 min)</h2>
+<h2>三、海报讲解 · 3 分钟完整版 · Full walkthrough (~3 min)</h2>
 
 <span class="cue">【开场 · 标题 / Title】</span>
 <div class="pair">
@@ -210,7 +230,7 @@ Each Chinese paragraph is followed by its English version (blue). Cues in 【】
 </div>
 
 <!-- ======================= Q&A ======================= -->
-<h2 class="pb">三、常见问题与应答 · Expected Q&amp;A</h2>
+<h2 class="pb">四、常见问题与应答 · Expected Q&amp;A</h2>
 <div class="note">按提问方向分类，每题中英文对照。数字均来自论文正文与附录。原则：被问到弱点时先承认，再给证据或说明边界，不要硬辩。<br>
 Grouped by topic, Chinese and English side by side. All numbers are from the paper and appendix. When asked about a weakness: acknowledge it first, then give evidence or state the scope.</div>
 
@@ -330,39 +350,6 @@ Grouped by topic, Chinese and English side by side. All numbers are from the pap
 <p class="en">It's like an energy, but it's not the true physical energy. What we can show is that it behaves like one: it changes only about 1% with no actions, its change matches the action push with a correlation of 0.745, and strong pushes move it across energy levels more often. So you can look inside the model, which is also useful for debugging.</p>
 </div>
 
-<h3>⑤ 延伸交流 · Good follow-up topics</h3>
-<div class="pair">
-<div class="zh"><ul>
-<li><b>做机器人/控制的人</b>：聊 OOD（质量、摩擦、延迟）和真机迁移；控制端口 G·a 与 port-Hamiltonian 的关系。</li>
-<li><b>做世界模型/视频模型的人</b>：聊"收缩"问题在大模型里是否也存在；JEPA 式对齐；像素输入下 q/p/c 会怎样。</li>
-<li><b>做物理先验/科学 ML 的人</b>：软先验与辛积分、可分离 H、耗散建模。</li>
-<li><b>做序列模型的人</b>：Mamba 的选择性与 GRU/Transformer 的差别，为什么 GRU 能恢复回报却恢复不了精度。</li>
-<li>结尾可以说："如果你也在做相关方向，很希望保持联系——我的邮箱在海报上。"</li>
-</ul></div>
-<div class="en"><ul>
-<li><b>Robotics / control people</b>: tests under new conditions (mass, friction, delay) and moving to real robots; how our control input G·a relates to port-Hamiltonian systems.</li>
-<li><b>World-model / video-model people</b>: whether the shrinking problem also happens in big models; JEPA-style training; what q, p and c would look like with images.</li>
-<li><b>Physics / scientific-ML people</b>: soft rules vs. exact symplectic methods, other forms of H, and modeling energy loss.</li>
-<li><b>Sequence-model people</b>: why Mamba's selective memory is different from a GRU or Transformer, and why a GRU gets the return back but not the accuracy.</li>
-<li>To close: "If you're working on something related, I'd love to stay in touch — my email is on the poster."</li>
-</ul></div>
-</div>
-
-<h3>⑥ 关键数字速查 · Numbers cheat sheet</h3>
-<table>
-<tr><th>项目 / Item</th><th>HaM-World</th><th>对比 / Comparison</th></tr>
-<tr><td>六任务平均 AUC / Six-task Avg. AUC</td><td>91.9</td><td>TD-MPC2 83.3 (+10.3%)</td></tr>
-<tr><td>任务排名 / Task ranking</td><td>4 个第一、2 个第二 / 1st on 4, 2nd on 2</td><td>Cheetah: DreamerV3 更高 / higher; Cartpole: SAC 更高 / higher</td></tr>
-<tr><td>Walker / Hopper 提升 / gain</td><td>+49% / +147%</td><td>vs TD-MPC2</td></tr>
-<tr><td>k=3/5/7 推演 MSE 平均 / Avg. rollout MSE</td><td>1.82</td><td>TD-MPC2 4.02 (~45%)，赢 11/12 格 / wins 11 of 12 cells</td></tr>
-<tr><td>OOD（12 种扰动 / 12 perturbations）</td><td>全部最高 / best in all</td><td>Finger +10.2%, Reacher +13.6% vs TD-MPC2</td></tr>
-<tr><td>无动作能量漂移 / Action-free energy drift</td><td>~1% / 200 步 steps</td><td>—</td></tr>
-<tr><td>能量变化–控制相关 / Energy–control corr.</td><td>0.745</td><td>—</td></tr>
-<tr><td>Top-1 遗憾 / regret；Top-1 命中 / hit rate</td><td>0.33 / 33%</td><td>TD-MPC2 0.67 / 15%</td></tr>
-<tr><td>规划延迟 / Planning latency；训练时间 / Training time</td><td>25 ms / 4.5 h</td><td>TD-MPC2 8 ms / 3.5 h</td></tr>
-<tr><td>α 调度 / α schedule</td><td colspan="2">0.1 → 训练 30% 后线性升至最多 0.5 / linear ramp to at most 0.5 after 30% of training</td></tr>
-<tr><td>设置 / Setup</td><td colspan="2">DMC 状态输入 / state obs., 100k steps, 3 seeds; CEM H=6, 128×6 candidates</td></tr>
-</table>
 
 
 <script src="audio/manifest.js"></script>
