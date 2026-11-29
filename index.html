@@ -108,128 +108,95 @@ Each Chinese paragraph is followed by its English version (blue). Cues in 【】
 </div>
 
 <h2>二、海报讲解 · 30 秒版 · 30-second pitch</h2>
+<p class="note">每句前面的【】是手指的位置：看到那块，就想起那句话。<br>The 【】 cue tells you where to point. See that part, say that line.</p>
 
+<span class="cue">【指标题 · Title】</span>
 <div class="pair">
-<p class="zh">我们做的是给规划用的世界模型。现在的问题是：模型在"脑子里"往前推演得越久，或者环境动力学一变，推演就会漂；而且预测结果会被一遍遍喂回去当输入，隐状态会越推越"收缩"，不同的状态最后挤到一起，规划器就分不清哪个动作好。</p>
-<p class="en">This is a world model for planning. The problem: when the model predicts further into the future, or when the environment changes, its predictions drift. Also, each prediction is used as the next input, so the model's hidden states can <i>shrink</i> together. Different states start to look the same, and the planner can no longer tell good actions from bad ones.</p>
+<p class="zh">您好，这是 HaM-World。</p>
+<p class="en">Hi! This is HaM-World.</p>
 </div>
 
+<span class="cue">【1 号框 Why HaM-World? · 指第一段粗体】</span>
 <div class="pair">
-<p class="zh">我们的做法是在同一个隐状态里补上两样东西：一个 <b>Mamba 记忆</b>，让模型知道"刚才发生了什么"；再把隐状态拆成 <b>q、p、c</b> 三块，在 q、p 上加一个<b>软哈密顿先验</b>，让推演沿着能量等高线走，不会自己缩掉。</p>
-<p class="en">We add two things to one shared hidden state: a <b>Mamba memory</b>, so the model remembers how it got here, and a <b>q / p / c split</b> with a <b>Soft-Hamiltonian prior</b> — a soft energy rule — on q and p, so predictions follow energy lines instead of shrinking.</p>
+<p class="zh">世界模型在想象未来时会漂，预测出的状态被一遍遍喂回去，还会挤到一起。</p>
+<p class="en">World models drift when they imagine the future, and the states shrink as each prediction is fed back.</p>
 </div>
 
+<span class="cue">【3 号框 · 指架构图】</span>
 <div class="pair">
-<p class="zh">结果是：在六个 DMC 任务上平均 AUC 最高，比 TD-MPC2 高 10.3%；规划范围内的推演误差只有 TD-MPC2 的 45%；12 种 OOD 扰动下全部第一。</p>
-<p class="en">On six DeepMind Control tasks, we get the best average score — <b>10.3% better than TD-MPC2</b>. Our prediction error is <b>less than half of TD-MPC2's</b>, and we get the <b>highest return in all 12 new test conditions</b> that the model never saw in training.</p>
+<p class="zh">我们在一个共享的隐状态里加了 Mamba 记忆和软哈密顿先验。</p>
+<p class="en">We add a Mamba memory and a Soft-Hamiltonian prior inside one shared state.</p>
 </div>
 
-<h2>三、海报讲解 · 3 分钟完整版 · Full walkthrough (~3 min)</h2>
-
-<span class="cue">【开场 · 标题 / Title】</span>
+<span class="cue">【4 号框 · 扫过三张表的标题】</span>
 <div class="pair">
-<p class="zh">您好，这是 HaM-World。一句话说：我们给世界模型的隐状态加了物理结构和记忆，让规划器在"想象"里推演得更准、更稳。</p>
-<p class="en">Hi, this is HaM-World. In one sentence: we give a world model's hidden state some physics structure and a memory, so the planner's predictions are more accurate and more stable.</p>
+<p class="zh">结果是：样本效率、推演精度、零样本 OOD 都比 TD-MPC2 好。</p>
+<p class="en">It beats TD-MPC2 on sample efficiency, rollout accuracy and zero-shot OOD.</p>
 </div>
 
-<span class="cue">【第 1 栏 Why · Panel 1】</span>
+<h2>三、海报讲解 · 2–3 分钟版 · 2–3 minute walkthrough</h2>
+<p class="note">对方愿意多听时，按 1→6 号框顺着讲；每段只说框里的粗体字。细节留给问答。<br>Go through panels 1 to 6. Each line follows the bold words in that panel. Leave details for questions.</p>
+
+<span class="cue">【1 号框 Why HaM-World? · 指第一段粗体】</span>
 <div class="pair">
-<p class="zh">先说动机。基于模型的规划，比如 TD-MPC2、Dreamer，都是在学到的隐空间里往前推演，再给候选动作打分。这里有两个问题：第一，推演时域一长，或者动力学一偏移，误差就会累积；第二，更隐蔽的一点是"收缩"。每一步预测都会被喂回去当下一步的输入，一个没有约束的预测器会让隐状态分布越推越窄，本来不同的状态最后合到一起，奖励头和价值头也就分不出候选动作的好坏。</p>
-<p class="en">Planners like TD-MPC2 or Dreamer use a model to predict the future in a hidden space, and then score different actions there. Two things go wrong. First, errors add up when we predict further, or when the environment changes. Second — and this is less obvious — the hidden states <b>shrink</b>. Each prediction is used as the next input, so step by step the states get squeezed together. Different states merge, and the model can't tell the actions apart anymore.</p>
+<p class="zh">问题是：世界模型想象得越远就越漂；而且每一步预测都被喂回去当输入，状态会越推越挤。我们在一个共享状态里补上两块缺的结构。</p>
+<p class="en">Here's the problem. Imagined rollouts drift, and each predicted state is fed back, so the states shrink together. We add the two missing pieces inside one shared state.</p>
 </div>
 
+<span class="cue">【1 号框 · 指粗体 Input side】</span>
 <div class="pair">
-<div class="zh">我们认为缺的是两样结构：
-<ul>
-<li><b>输入侧</b>：在部分可观测、有动作延迟的情况下，一帧观测并不等于状态，所以需要记忆；</li>
-<li><b>输出侧</b>：一个整体的隐向量把位置、动量和任务语义都搅在一起，所以我们把它拆开，再加上几何约束。</li>
-</ul></div>
-<div class="en">We think two things are missing:
-<ul>
-<li><b>On the input side</b>: one observation is not the full state, especially with delays and missing information — so we need memory.</li>
-<li><b>On the output side</b>: one big vector mixes position, speed and task information — so we split it and give it some structure.</li>
-</ul></div>
+<p class="zh"><b>输入侧</b>：一帧不等于完整状态，所以加 Mamba 记忆。</p>
+<p class="en"><b>Input side:</b> one frame is not a full state, so we add a Mamba memory.</p>
 </div>
 
+<span class="cue">【1 号框 · 指粗体 Output side】</span>
 <div class="pair">
-<p class="zh">这里的关键词是"靠能量，而不是靠容量"：用一个标量能量 H 驱动 q、p 的运动，它的向量场是无散的，所以反复预测在一阶意义上不会让分布收缩；能量的变化只来自动作做的功。</p>
-<p class="en">Our slogan is <b>"energy, not capacity."</b> One energy value H drives q and p. This kind of motion keeps the "volume" of the states the same, so repeated predictions don't shrink. The energy only changes when actions push the system.</p>
+<p class="zh"><b>输出侧</b>：把状态拆成 q、p、c，在 q、p 上加软哈密顿先验。</p>
+<p class="en"><b>Output side:</b> we split the state into q, p and c, and add a Soft-Hamiltonian prior on q and p.</p>
 </div>
 
-<span class="cue">【第 2 栏 Method · 指公式 / Panel 2, point at equations】</span>
+<span class="cue">【1 号框 · 指粗体 Energy, not capacity】</span>
 <div class="pair">
-<p class="zh">具体做法是，编码器把观测编码成 z = [q, p, c]。q、p 是一对类正则坐标，带一个可学习的能量 H(q,p)；c 用来装接触、摩擦、任务语义这些不守恒的东西。更新公式里，α 把哈密顿场和网络学到的残差混合起来，p 上还有一个控制端口 G·a，动作就是从这里给系统做功的。</p>
-<p class="en">The encoder turns an observation into z = [q, p, c]. q and p work like position and momentum, with a learned energy H(q, p). c holds everything else — contact, friction, task information, anything that loses energy. In each step, α mixes the energy rule with a normal learned network, and actions push p through a control input G·a.</p>
+<p class="zh"><b>靠能量，不靠容量</b>：一个能量 H 驱动 q 和 p，反复预测时状态就不会收缩。</p>
+<p class="en"><b>Energy, not capacity:</b> one energy H drives q and p, so repeated prediction does not shrink the states.</p>
 </div>
 
+<span class="cue">【2 号框 Method · 指两行 Δq / Δp 公式】</span>
 <div class="pair">
-<p class="zh">之所以叫"软"哈密顿，是因为真实系统有接触和摩擦，不是理想的保守系统，所以先验只是一个偏置，不是硬约束。后面的消融会证明，硬约束反而更差。</p>
-<p class="en">We call it <b>"soft"</b> because real systems have contact and friction — they don't keep energy perfectly — so the energy rule is a guide, not a hard rule. Our tests show that the hard version actually works worse.</p>
+<p class="zh">这是更新公式：动作通过控制端口 G·a 推动 p。<b>软，而不是硬</b>：真实系统有接触和摩擦。</p>
+<p class="en">Here's the update: actions push p through the control port, G times a. It's <b>soft, not strict</b>, because real systems have contact and friction.</p>
 </div>
 
+<span class="cue">【3 号框 Architecture · 指左边的图】</span>
 <div class="pair">
-<p class="zh">记忆用 Mamba，因为规划时每个候选、每个想象步都要读一次记忆，需要固定大小的状态和 O(1) 的更新。训练上不做像素重建，用 JEPA 式的隐空间对齐，加上奖励头、价值头和哈密顿对齐损失。规划器用 CEM，时域 6，每步重新规划。</p>
-<p class="en">We use Mamba because the planner reads the memory at every predicted step for every candidate, so we want a small, fixed-size memory that is fast to update. We don't rebuild the observations in training. We train with JEPA-style matching of hidden states, reward and value heads, and an energy loss. The planner is CEM: it looks 6 steps ahead and plans again at every step.</p>
+<p class="zh">Mamba 记忆引导一个共享状态，CEM 规划器直接在里面规划。所有东西共用一个隐状态。</p>
+<p class="en">The Mamba memory guides one shared state, and the CEM planner plans right in it. One latent for everything.</p>
 </div>
 
-<span class="cue">【第 3 栏 架构图 · Panel 3, architecture】</span>
+<span class="cue">【4 号框 Results · 依次指三张表】</span>
 <div class="pair">
-<p class="zh">看这张图：左边是推演过程，Mamba 记忆 M<sub>t</sub> 给同一个 (q,p,c) 转移提供条件，CEM 直接在这个状态上规划；右边是一步转移的内部结构。核心想法是：<b>动力学预测、奖励/价值估计、想象推演、CEM 搜索，全部共用同一个隐状态。</b></p>
-<p class="en">On the left is how the model predicts over time: the Mamba memory M<sub>t</sub> guides one shared (q, p, c) step, and CEM plans directly in that state. On the right is what happens inside one step. The key idea: <b>the dynamics, the reward and value, the predictions and the CEM search all use the same hidden state.</b></p>
+<p class="zh">三个结果。第一张表：平均 AUC 最高，比 TD-MPC2 高约 10%。第二张表：12 格赢 11 格，误差不到一半。第三张表：12 种新环境，不重新训练，全部第一。</p>
+<p class="en">Three results. First table: the best average AUC, about 10% above TD-MPC2. Second table: we win 11 of 12, with less than half the error. Third table: best in all 12 new test conditions, with no retraining.</p>
 </div>
 
-<span class="cue">【第 4 栏 Results · 依次指三张表 / Panel 4, point at each table】</span>
+<span class="cue">【5 号框 Ablations · 指副标题和 A2、A1 两行】</span>
 <div class="pair">
-<p class="zh">结果主要看三点。第一，<b>样本效率</b>：100k 步、3 个随机种子、六个任务，平均 AUC 91.9，比 TD-MPC2 的 83.3 高 10.3%；四个任务第一，另外两个第二。Walker 提升 49%，Hopper 提升 147%。</p>
-<p class="en">Three results. First, <b>learning speed</b>: 100k environment steps, 3 seeds, six tasks. Our average score (AUC) is 91.9, compared with 83.3 for TD-MPC2 — that's 10.3% better. We are first on four tasks and second on the other two. The biggest gains are on Walker Run (+49%) and Hopper Hop (+147%).</p>
+<p class="zh"><b>记忆第一，几何再往上加</b>：去掉记忆掉得最多，q/p/c 拆分再往上加分。</p>
+<p class="en"><b>Memory first, geometry adds headroom:</b> removing memory hurts the most, and the q/p/c split adds more on top.</p>
 </div>
 
+<span class="cue">【6 号框 Mechanism · 指图 (a)】</span>
 <div class="pair">
-<p class="zh">第二，<b>推演精度</b>：我们只比 k = 3、5、7 这一段，因为各家规划器实际推演的就是这个长度（我们 6，TD-MPC2 5，Dreamer 8）。12 个格子里赢了 11 个，平均误差 1.82，TD-MPC2 是 4.02，大约是它的 45%。</p>
-<p class="en">Second, <b>prediction accuracy</b>: we test 3, 5 and 7 steps ahead, because that's how far planners really look — 6 steps for us, 5 for TD-MPC2, 8 for Dreamer. We win 11 of 12 cases, and our average error is 1.82 compared with 4.02 — less than half.</p>
+<p class="zh">图 (a)：不加动作时，H 只变化约 1%，所以它真的像能量。</p>
+<p class="en">In (a), with no actions, H changes only about 1%, so it really acts like energy.</p>
 </div>
 
+<span class="cue">【左下角 · 指二维码】</span>
 <div class="pair">
-<p class="zh">第三，<b>零样本 OOD</b>：改质量、阻尼、摩擦、执行器强度，加动作延迟、观测遮挡，一共 12 种扰动，不做任何再训练，每一种回报都是最高的，而且方差小很多。</p>
-<p class="en">Third, <b>new conditions with no retraining</b>: we change mass, damping, friction and motor strength, and add action delay and hidden observations — 12 changes in total. We get the highest return in every one, and our results are more stable.</p>
+<p class="zh">总结：记忆管输入，能量管输出，规划共用一个状态。论文和代码在二维码里。</p>
+<p class="en">So: memory for the input, energy for the output, one shared state for planning. The paper and code are on the QR codes.</p>
 </div>
 
-<span class="cue">【第 5 栏 消融 · Panel 5, ablations】</span>
-<div class="pair">
-<div class="zh">消融说明两件事都有用，而且<b>记忆是第一位的</b>：
-<ul>
-<li>去掉记忆（A2）掉得最多；换成 GRU（A3）回报能恢复，但推演精度恢复不了，说明需要的是"输入选择性"的记忆；</li>
-<li>去掉 q/p/c 几何（A1），回报和 OOD 都稳定下降；</li>
-<li>把 α 设成 1 变成硬先验（A5）会明显变差，这就是"软"的由来；</li>
-<li>去掉控制端口（A6）也伤得很重，说明动作必须有一条直接进入 (q,p) 的通路。</li>
-</ul></div>
-<div class="en">Both parts matter, and <b>memory matters most</b>:
-<ul>
-<li>Removing memory (A2) hurts the most. A GRU (A3) gets the return back, but not the prediction accuracy — so the memory needs to choose what to keep.</li>
-<li>Removing the q/p/c split (A1) makes the return and the robustness drop every time.</li>
-<li>A hard energy rule, α = 1 with no learned correction (A5), is too strict — that's why we use a soft one.</li>
-<li>Removing the control input (A6) also hurts a lot: actions need a direct way into q and p.</li>
-</ul></div>
-</div>
-
-<div class="pair">
-<p class="zh">另外，把 Mamba 换成 Transformer，4 个任务都输；把 CEM 换成 MPPI 并端到端重训，6 项指标也都输。</p>
-<p class="en">If we replace Mamba with a Transformer, it's worse on all 4 tasks. If we replace CEM with MPPI and retrain everything, it's worse on all 6 measures.</p>
-</div>
-
-<span class="cue">【第 6 栏 机制诊断 · Panel 6, mechanism diagnostics】</span>
-<div class="pair">
-<p class="zh">最后是"它真的在按能量运行吗？"：(a) 不加动作时，H 在 200 步里只漂了大约 1%，加随机动作才会有能量注入；(b) 能量变化和控制项的相关系数是 0.745；(c) 推力大的步更容易跨越能量等高线；(d) UMAP 上 q、p 是拉长的流形，c 是一团紧凑的点，三块确实分开了。所以这个模型的内部能量是可以画出来、可以检查的。</p>
-<p class="en">Finally, does it really behave like an energy system? (a) With no actions, H changes only about 1% over 200 steps; random actions add energy. (b) The energy change matches the action push, with a correlation of 0.745. (c) Strong pushes move the state across energy levels more often. (d) In a UMAP plot, q and p form long, thin shapes, while c stays a small cloud — so the three parts really separate. This means you can plot and check the model's energy.</p>
-</div>
-
-<span class="cue">【收尾 · Wrap-up】</span>
-<div class="pair">
-<p class="zh">总结一下：<b>记忆管输入，哈密顿几何管输出，规划器只用一个隐状态。</b>代码和论文都在二维码里，欢迎扫码。</p>
-<p class="en">To sum up: <b>memory handles the input, the energy structure handles the output, and the planner uses one shared hidden state.</b> The paper and code are on the QR codes. Happy to take questions!</p>
-</div>
-
-<!-- ======================= Q&A ======================= -->
 <h2 class="pb">四、常见问题与应答 · Expected Q&amp;A</h2>
 <div class="note">按提问方向分类，每题中英文对照。数字均来自论文正文与附录。原则：被问到弱点时先承认，再给证据或说明边界，不要硬辩。<br>
 Grouped by topic, Chinese and English side by side. All numbers are from the paper and appendix. When asked about a weakness: acknowledge it first, then give evidence or state the scope.</div>
