@@ -134,8 +134,8 @@ Each Chinese paragraph is followed by its English version (blue). Cues in 【】
 <p class="en">It beats TD-MPC2 on sample efficiency, rollout accuracy and zero-shot OOD.</p>
 </div>
 
-<h2>三、海报讲解 · 3 分钟版 · 3-minute walkthrough</h2>
-<p class="note">对方愿意多听时，按 1→6 号框顺着讲；每段只说框里的粗体字。细节留给问答。<br>Go through panels 1 to 6. Each line follows the bold words in that panel. Leave details for questions.</p>
+<h2>三、海报讲解 · 3–4 分钟版 · 3–4 minute walkthrough</h2>
+<p class="note">对方愿意多听时，按 1→6 号框顺着讲；每段只说框里的粗体字。时间紧就跳过标（可选）的段落，细节留给问答。<br>Go through panels 1 to 6. Each line follows the bold words in that panel. Skip the (optional) parts if time is short.</p>
 
 <span class="cue">【1 号框 Why HaM-World? · 指第一段粗体】</span>
 <div class="pair">
@@ -167,6 +167,12 @@ Each Chinese paragraph is followed by its English version (blue). Cues in 【】
 <p class="en">Here's the update: actions push p through the control port, G times a. It's <b>soft, not strict</b>, because real systems have contact and friction.</p>
 </div>
 
+<span class="cue">【2 号框 · 指下半部分 Training objective &amp; planning 和 loss 公式 ·（可选）】</span>
+<div class="pair">
+<p class="zh">训练时不重建画面：用 JEPA 式的隐状态对齐，加上哈密顿对齐损失，再加奖励头和价值头。规划器用 CEM，往前看 6 步，每步重新规划。</p>
+<p class="en">For training, we don't rebuild the observations. We match hidden states, JEPA-style, add an energy loss, and train reward and value heads. The planner is CEM: it looks 6 steps ahead and plans again at every step.</p>
+</div>
+
 <span class="cue">【3 号框 Architecture · 指左边的图】</span>
 <div class="pair">
 <p class="zh">Mamba 记忆引导一个共享状态，CEM 规划器直接在里面规划。所有东西共用一个隐状态。</p>
@@ -183,6 +189,12 @@ Each Chinese paragraph is followed by its English version (blue). Cues in 【】
 <div class="pair">
 <p class="zh"><b>记忆第一，几何再往上加</b>：去掉记忆掉得最多，q/p/c 拆分再往上加分。</p>
 <p class="en"><b>Memory first, geometry adds headroom:</b> removing memory hurts the most, and the q/p/c split adds more on top.</p>
+</div>
+
+<span class="cue">【5 号框 · 指下面两张小表 Memory swap / Planner swap ·（可选）】</span>
+<div class="pair">
+<p class="zh">我们还单独换过部件：Mamba 换成 Transformer，4 个任务全输；CEM 换成 MPPI 并重新训练，6 项指标全输。</p>
+<p class="en">We also swapped single parts. Mamba beats a Transformer on all 4 tasks, and CEM beats MPPI on all 6 measures.</p>
 </div>
 
 <span class="cue">【6 号框 Mechanism · 依次指图 (a) (b) (c) (d)】</span>
