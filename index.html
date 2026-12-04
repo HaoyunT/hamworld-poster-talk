@@ -330,6 +330,159 @@ Grouped by topic, Chinese and English side by side. All numbers are from the pap
 </div>
 
 
+<h2 class="pb">五、背景知识速查 · Background crash course</h2>
+<p class="note">被问到概念时，先用中文理解，再说蓝底那一句英文。问答（第四部分）里已有的不再重复。<br>Read the Chinese to understand it; say the blue line out loud.</p>
+
+<h3>A. 世界模型与规划 · World models &amp; planning</h3>
+<div class="qa">
+<p class="q">1. 世界模型 / 基于模型的强化学习 · World model, model-based RL</p>
+<p class="zh">世界模型就是一个"模拟器"：给它当前状态和动作，它预测下一步的状态和奖励。基于模型的强化学习先学这个模拟器，再在"想象"里试动作，比直接在真实环境里试省数据。<br><span class="lbl">和论文的关系：</span>HaM-World 就是一个世界模型，目的是给规划器用。</p>
+<p class="en">A world model predicts what happens next, given the state and the action. We plan by trying actions inside the model, which saves real data.</p>
+</div>
+
+<div class="qa">
+<p class="q">2. Dreamer / DreamerV3</p>
+<p class="zh">Dreamer 学一个带图像重建的世界模型（RSSM），然后完全在想象里训练一个策略网络（actor-critic）。DreamerV3 加了 symlog 等技巧，让同一套超参数能用在很多任务上。<br><span class="lbl">和论文的关系：</span>它是我们的基线之一。它靠重建学表示；我们不重建，而且用规划器而不是只靠策略网络。</p>
+<p class="en">Dreamer learns a world model by rebuilding observations, then trains a policy inside it. We don't rebuild, and we plan with CEM.</p>
+</div>
+
+<div class="qa">
+<p class="q">3. TD-MPC2</p>
+<p class="zh">TD-MPC2 学一个不重建画面的隐空间模型，用"隐状态一致性"、奖励预测和价值预测来训练；规划时在隐空间里采样动作序列打分（MPPI），再用一个策略网络帮忙提议候选动作。<br><span class="lbl">和论文的关系：</span>这是和我们最接近的方法，也是主要对手。我们在它的基础上补了记忆和哈密顿结构，见问答 Q2。</p>
+<p class="en">TD-MPC2 plans in a learned hidden space without rebuilding observations. It's our closest baseline. We add memory and energy structure to the same kind of setup.</p>
+</div>
+
+<div class="qa">
+<p class="q">4. 模型预测控制 MPC · Model predictive control</p>
+<p class="zh">每一步都往前规划一小段（比如 6 步），只执行第一个动作，然后根据新的观测重新规划。这样模型有误差也能及时纠正。<br><span class="lbl">和论文的关系：</span>我们的规划器就是这样：往前看 6 步，每步重新规划（re-planned per step）。</p>
+<p class="en">At every step, we plan a few steps ahead, take only the first action, and then plan again.</p>
+</div>
+
+<div class="qa">
+<p class="q">5. CEM 和 MPPI</p>
+<p class="zh">CEM：从一个高斯分布里采很多条动作序列，用模型打分，留下最好的一小部分（elites），用它们重新拟合均值和方差，迭代几次。MPPI：不是只留最好的，而是按分数给所有样本加权平均。<br><span class="lbl">和论文的关系：</span>我们用 CEM；5 号框的 Planner swap 显示，换成 MPPI 并重训后 6 项全输。</p>
+<p class="en">CEM samples many action plans, keeps the best ones, and fits a new distribution to them. MPPI takes a weighted average of all plans instead.</p>
+</div>
+
+<div class="qa">
+<p class="q">6. PPO 和 SAC（无模型基线）· Model-free baselines</p>
+<p class="zh">它们不学世界模型，直接从试错里学策略。PPO 是在线策略梯度方法；SAC 是离线策略方法，会鼓励探索（最大熵）。一般比基于模型的方法更费数据。<br><span class="lbl">和论文的关系：</span>它们是我们表格里的无模型基线；Cartpole 上 SAC 比我们好，见问答 Q13。</p>
+<p class="en">PPO and SAC learn a policy directly from trial and error, without a world model. They usually need more data.</p>
+</div>
+
+<h3>B. 表示学习与训练技巧 · Representation learning &amp; training tricks</h3>
+<div class="qa">
+<p class="q">7. JEPA（联合嵌入预测架构）</p>
+<p class="zh">LeCun 提出的思路：不预测像素，而是预测"下一步的嵌入向量"。好处是不用浪费模型容量去画细节（比如背景纹理），只关心有用的信息。<br><span class="lbl">和论文的关系：</span>我们用 JEPA 式的隐空间对齐代替重建：让预测的隐状态去对齐真实下一步的隐状态（2 号框 L_repr）。</p>
+<p class="en">JEPA predicts the next hidden state, not the next image. We use the same idea instead of a reconstruction loss.</p>
+</div>
+
+<div class="qa">
+<p class="q">8. 表示坍缩 vs 我们说的"收缩" · Collapse vs contraction</p>
+<p class="zh">表示坍缩：编码器把所有输入都映射成同一个向量，损失变成 0 但什么都没学到，这是 JEPA 类方法的常见风险。我们说的收缩是另一回事：编码器没问题，但模型一步步往前推演时，预测出的状态越来越挤在一起。<br><span class="lbl">和论文的关系：</span>被问"你们怎么防坍缩"时要分清两者：防坍缩靠慢目标网络（EMA）+ 停止梯度 + 奖励/价值监督；防收缩靠哈密顿结构。</p>
+<p class="en">Collapse means the encoder maps everything to one point. Contraction is different: the encoder is fine, but the predicted states shrink over many steps.</p>
+</div>
+
+<div class="qa">
+<p class="q">9. EMA 目标网络和停止梯度 · EMA target, stop-gradient</p>
+<p class="zh">EMA 目标网络是主网络参数的一个"慢速平均"副本，用来生成训练目标，让目标稳定、不跟着主网络乱跳。停止梯度（sg）表示这部分不反传梯度。两者一起能避免表示坍缩。<br><span class="lbl">和论文的关系：</span>2 号框 L_repr 里的 sg(ḡ(...)) 和"value with an EMA slow target"就是这个。</p>
+<p class="en">The target comes from a slow copy of the network, and we don't pass gradients into it. This keeps training stable and avoids collapse.</p>
+</div>
+
+<div class="qa">
+<p class="q">10. symlog 和 two-hot</p>
+<p class="zh">symlog 把很大的数压缩（类似带符号的 log），避免奖励尺度差异太大。two-hot 把一个数表示成相邻两个格子上的概率，用分类的交叉熵来训练回归，更稳定。都来自 DreamerV3。<br><span class="lbl">和论文的关系：</span>我们的奖励头和价值头用了这两个技巧（2 号框 symlog two-hot reward / value heads）。</p>
+<p class="en">Symlog squeezes large values. Two-hot turns a number into a small class problem. Both make reward and value training more stable.</p>
+</div>
+
+<h3>C. 哈密顿相关 · Hamiltonian background</h3>
+<div class="qa">
+<p class="q">11. 哈密顿力学的基本形式</p>
+<p class="zh">状态是位置 q 和动量 p；一个能量函数 H(q,p) 决定运动：q 的变化 = ∂H/∂p，p 的变化 = −∂H/∂q。没有外力时 H 守恒，系统沿能量等高线运动。<br><span class="lbl">和论文的关系：</span>1 号框 "One scalar H drives the (q, p) motion over energy level sets"。</p>
+<p class="en">In Hamiltonian mechanics, one energy function H decides how position and momentum change. Without outside forces, H stays the same.</p>
+</div>
+
+<div class="qa">
+<p class="q">11b. 相空间和 H 是什么关系？· Phase space vs H</p>
+<p class="zh">相空间不是 H。相空间是所有可能状态 (q, p) 组成的"地图"，每个点就是一个状态；H 是定义在这张地图上的一个函数，给每个点标一个能量值，就像地图上每个位置都有一个海拔。能量等高线就是"海拔相同"的那些点连成的线，系统没有外力时就沿着这些线走。</p>
+<p class="zh"><span class="lbl">和论文的关系：</span>我们的 (q, p) 是学出来的隐状态，所以"相空间"是隐空间里 q、p 那一部分；H 是网络学出来的能量（3 号框右上角那张彩色"山包"图画的就是 H）。</p>
+<p class="en">Phase space is the map of all states, q and p. H is like the height on that map: it gives every state an energy. With no actions, the state moves along lines of equal height.</p>
+</div>
+
+<div class="qa">
+<p class="q">12. 刘维尔定理 / 无散场 · Liouville, divergence-free</p>
+<p class="zh">哈密顿运动在相空间里保持体积不变：一团状态会变形，但总体积不会变小。数学上叫向量场"无散"。所以状态不会整体收缩，不同轨迹也不会合成一条。<br><span class="lbl">和论文的关系：</span>这是我们用哈密顿结构的核心理由（1 号框第三条）。注意我们是欧拉一步，所以只在一阶上成立。</p>
+<p class="en">Hamiltonian motion keeps the volume of states the same, so they don't shrink. That's the main reason we use it.</p>
+</div>
+
+<div class="qa">
+<p class="q">13. 端口哈密顿系统与耗散 · Port-Hamiltonian, dissipation</p>
+<p class="zh">给哈密顿系统加上外部输入（控制端口），能量的变化就等于输入做的功；再加上摩擦项，能量会流失。这类系统叫端口哈密顿系统，是控制领域的经典框架。<br><span class="lbl">和论文的关系：</span>我们的 G·a 就是控制端口；摩擦、接触等不守恒的部分交给 c 和学出来的残差，所以叫"软"。</p>
+<p class="en">With a control input, energy changes only by the work of the action. Friction takes energy away, so we keep the rule soft and put the rest into c.</p>
+</div>
+
+<div class="qa">
+<p class="q">14. HNN、LNN 这一类工作 · Physics-informed networks</p>
+<p class="zh">HNN（哈密顿神经网络）用网络学 H，再用它的导数得到运动；LNN 用拉格朗日量做同样的事；Symplectic ODE-Net 加上了控制输入。它们大多在真实坐标上、追求能量守恒。<br><span class="lbl">和论文的关系：</span>区别见问答 Q1：我们在学出来的隐空间里用，而且是软先验，目标是规划好，不是守恒。</p>
+<p class="en">Hamiltonian Neural Networks learn a true energy in real coordinates. We use the idea as a soft guide in a learned hidden space, for planning.</p>
+</div>
+
+<div class="qa">
+<p class="q">15. 积分器：欧拉 vs 辛 · Euler vs symplectic</p>
+<p class="zh">欧拉一步：新状态 = 旧状态 + 步长 × 变化率，简单但会慢慢漂移能量。辛积分器（如 leapfrog）能长期保持结构、能量不漂，但通常需要 H 可分离成动能 + 势能。<br><span class="lbl">和论文的关系：</span>我们用欧拉一步，所以结构是一阶近似（问答 Q8）；可分离的 H 是后续工作。</p>
+<p class="en">We use one simple Euler step, so the structure holds only to first order. A symplectic version would need a separable H. That's future work.</p>
+</div>
+
+<h3>D. 记忆与序列模型 · Memory &amp; sequence models</h3>
+<div class="qa">
+<p class="q">16. 部分可观测 POMDP · Partial observability</p>
+<p class="zh">单帧观测不包含全部状态：比如只看一帧位置不知道速度，有动作延迟时动作的效果要过几步才出现。这时需要把历史信息记下来。<br><span class="lbl">和论文的关系：</span>1 号框 "Input side: one frame is not a state"，这就是要加记忆的原因。</p>
+<p class="en">One frame doesn't show everything, like speed or delayed effects. So the model needs a memory of the past.</p>
+</div>
+
+<div class="qa">
+<p class="q">17. 状态空间模型与 Mamba · SSM, Mamba</p>
+<p class="zh">状态空间模型用一个固定大小的隐状态逐步更新来记住历史。Mamba 的特点是"选择性"：更新的参数会根据当前输入变化，所以能决定记住什么、忽略什么。推理时每步代价固定（O(1)），训练时可以并行。<br><span class="lbl">和论文的关系：</span>2 号框 "Why Mamba"：规划时每个候选、每个想象步都要读记忆，所以要固定大小、更新快。</p>
+<p class="en">Mamba keeps a fixed-size memory and updates it at every step. It chooses what to keep based on the input, and each step costs the same.</p>
+</div>
+
+<div class="qa">
+<p class="q">18. Mamba vs Transformer vs GRU</p>
+<p class="zh">Transformer 每一步都要看全部历史，历史越长越慢、越占内存。GRU 是带门控的循环网络，也是固定大小，但选择性不如 Mamba 灵活。<br><span class="lbl">和论文的关系：</span>5 号框：换成 Transformer 4 个任务全输；A3 换成 GRU 回报能恢复，但推演精度恢复不了。</p>
+<p class="en">A Transformer looks at all past steps, so it gets slower with more history. A GRU gets the return back, but not the rollout accuracy.</p>
+</div>
+
+<h3>E. 实验与评测 · Experiments &amp; evaluation</h3>
+<div class="qa">
+<p class="q">19. DeepMind Control（DMC）</p>
+<p class="zh">基于 MuJoCo 物理引擎的连续控制任务集，比如 Finger Spin、Reacher Easy、Cheetah Run、Cartpole Swingup、Walker Run、Hopper Hop。我们用的是状态输入（关节角度、速度），不是图像。<br><span class="lbl">和论文的关系：</span>6 个任务都来自 DMC；没做像素输入，见问答 Q17。</p>
+<p class="en">DeepMind Control is a set of simulated control tasks. We use state inputs, like joint angles and speeds, not images.</p>
+</div>
+
+<div class="qa">
+<p class="q">20. 100k 步和 AUC</p>
+<p class="zh">100k 步指只和环境交互 10 万步，属于"少数据"设置，考验样本效率。AUC 是学习曲线下的面积，同时反映学得快不快和最后好不好。<br><span class="lbl">和论文的关系：</span>4 号框第一张表：平均 AUC 91.9，比 TD-MPC2 高 10.3%。</p>
+<p class="en">100k steps is a low-data setting. AUC is the area under the learning curve, so it shows both how fast and how well a method learns.</p>
+</div>
+
+<div class="qa">
+<p class="q">21. k 步隐状态推演误差 · k-step latent rollout MSE</p>
+<p class="zh">从真实状态出发，只用模型往前推 k 步（中途不看真实观测），再和真实第 k 步编码后的隐状态比距离。误差越小，模型想象得越准。<br><span class="lbl">和论文的关系：</span>4 号框第二张表；为什么只比 3、5、7 步、不同模型能不能直接比，见问答 Q10、Q11。</p>
+<p class="en">We start from a real state, let the model predict k steps on its own, and compare with the real state at step k.</p>
+</div>
+
+<div class="qa">
+<p class="q">22. 零样本 OOD · Zero-shot out-of-distribution</p>
+<p class="zh">在正常环境里训练，测试时改变物理参数（质量、阻尼、摩擦、电机强度）或加动作延迟、遮挡观测，而且不再训练，直接测。<br><span class="lbl">和论文的关系：</span>4 号框第三张表：12 种扰动全部最高；原因见问答 Q15。</p>
+<p class="en">We train in the normal setting, then test with changed physics or delays, with no extra training.</p>
+</div>
+
+<div class="qa">
+<p class="q">23. UMAP</p>
+<p class="zh">一种把高维向量压到二维来画图的方法，尽量保持"谁和谁离得近"。它只能定性地看，不能当作严格证明。<br><span class="lbl">和论文的关系：</span>6 号框图 (d)：q、p 是长条形，c 是一小团，说明三块分开了。被追问时说这是可视化证据，定量证据看推演误差。</p>
+<p class="en">UMAP squeezes high-dimensional states into 2D for a picture. It's a visual check, not a proof.</p>
+</div>
+
 
 <script src="audio/manifest.js"></script>
 <script>
